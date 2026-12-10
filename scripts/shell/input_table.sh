@@ -6,5 +6,5 @@ source /home/ARO.local/collaboration/michalm_collab/ARD/Projects_DB/envs/databas
 
 python -m scripts.python.input_table \
 --table samples \
---file input_staging/project_1_analysis_units_to_add.tsv \
+--file input_staging/project_1_analysis_units_to_add.tsv \ #this only works for the first project???? find a way to fix this
 --verbose #--no-commit

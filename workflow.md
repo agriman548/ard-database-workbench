@@ -26,15 +26,15 @@ If they are missing, create them using:
 conda env create -f database_environment.yml
 conda env create -f sqlitebrowser_environment.yml
 
-the environemnts should be located in the envs/ directory.
+the environments should be located in the envs/ directory.
 
 ## Step 2: Choose the project
 
-Pick the project you want to work on. If the project already exists, fill in any missing information. If it is new, create the project record first.
+Pick the article you want to work on. If some information about the article is already in the database, fill in any missing information. If it is new, create the project record first.
 
-## Step 3: Add general project data
+## Step 3: Manually add general project data
 
-Add the core project-level data to the database. This usually includes tables such as:
+Add the core project data to the database. This includes the tables:
 
 - projects
 - amplicon_types
@@ -50,33 +50,32 @@ If relevant, treatment elements and treatment element assignments should also be
 
 ## Step 4: Add raw FASTQ files
 
-Place the raw sequencing files into the project-specific directory under the raw reads area:
+Place the raw sequencing files into a project specific directory which should be located in the raw_reads_projects directory
+For example
+- raw_reads_projects/project1
+- raw_reads_projects/2
 
-- raw_reads_projects/
-
-This gives the project a physical location for its incoming files.
+Later scripts will look for the raw files in here, so make sure they are place correctly.
 
 ## Step 5: Open the GUI and inspect the project
 
-Open the GUI and review the project before adding more data. This is a useful sanity check to make sure the database state looks right before importing new records.
-
-The GUI can be launched from the shell scripts in the project.
-
-Scripts for this step:
+Open the GUI and review the project before adding more data. The GUI can help review the current state of your project as well as any other project present on the database.
+The GUI is also a useful tool for exporting any project specific data into TSV files and downloading template TSV files for the import workflow
+The GUI can be launched at any time from the designated shell script in the project.
 
 - scripts/shell/run_gui_main.sh
 
-This is the main way to inspect tables and counts before and after imports.
-
 ## Step 6: Add samples
 
-Use the sample import workflow to add rows to the database:
+Use the import workflow to add rows to the database:
 
 1. Open the add samples interface in the GUI
 2. Choose the number of samples to add
 3. Download the TSV template
 4. Fill in the TSV in Excel or another spreadsheet tool
-5. Save or place the file under 'input_staging/' and import it using the input table script
+5. Save the file under 'input_staging/'
+6. Edit the input_table script to match the table and file you just saved
+7. Run the input_table script 
 
 Scripts for this step:
 
@@ -86,11 +85,13 @@ A useful note is to close DB Browser before using the import script so that the 
 
 ## Step 7: Add sequencing outputs
 
-Repeat the same general process for sequencing outputs. This step links the raw files to the relevant sequencing run and sample records.
-
-As with samples, the workflow uses the same import route.
-
-Scripts for this step:
+1. Open the add sequencing outputs interface in the GUI
+2. Choose the number of sequencing outputs to add
+3. Download the TSV template
+4. Fill in the TSV in Excel or another spreadsheet tool
+5. Save the file under 'input_staging/'
+6. Edit the input_table script to match the table and file you just saved
+7. Run the input_table script 
 
 - scripts/shell/input_table.sh
   
@@ -118,47 +119,37 @@ Scripts for this step:
 
 This is used to assign datasets automatically after the relevant rows are inserted.
 
-## Step 10: Clean up names and labels
+## Step 10: Double check names and labels
 
-Once the main data has been imported, clean up the names and labels.
-
-Scripts for this step:
-
+To ensure the pipeline works as smoothly as possible, double check if any important names or labels are not set and update them accordingly with these 2 scripts
+Don't forget to make sure the scripts have been edited to match the correct Project ID
 - scripts/shell/update_null_au_names.sh
 - scripts/shell/refresh_all_labels.sh
-
-Input the project you want to update to these scripts.
 
 ## Step 11: Prepare the pipeline folder
 
 To make the pipeline folder, adjust the parameters in the pipeline input script and run it.
 
-Scripts for this step:
+The first step of the pipeline sometimes includes gzipping FASTQ files, which can be resource intensive. In some setups, this part may need to be run from the main directory using multiple hpc CPUs.
 
 - scripts/shell/database_to_pipeline_input.sh
-
-The first step of the pipeline sometimes includes gzipping FASTQ files, which can be resource intensive. In some setups, this part may need to be run from the main directory using multiple hpc cpus.
-
+or
 - hpc database_to_pipeline_input.sh
 
-pipelines will be under the directory:
-
-- pipeline_runs/
+pipelines will saved in the \[pipeline_runs/] directory:
 
 ## Step 12: Run the analysis workflow
 
 After the pipeline folder has been prepared, the analysis can begin. Typical steps include:
 
-- Run FastQC and MultiQC on the FASTQ files
+- Run FastQC and MultiQC with the \[run_all_qc.sh] script on the raw files
 - Use the workflow script for the desired pipeline, such as the Qiime workflow file
 - Adjust the workflow script according to the amplicon type and QC settings
 - Run the pipeline on the HPC system
 
 In this project, the pipeline work is strongly tied to the generated folder structure and the input files produced by the database export scripts.
 
-Make sure to update the pipeline run info in the database.
-
-Scripts for this step:
+Make sure to update the pipeline run info in the database with the \[update_pipeline_run_from_snakemake.sh] script.
 
 - scripts/shell/update_pipeline_run_from_snakemake.sh
 
@@ -173,7 +164,7 @@ These exports make the results easier to inspect, compare, and share.
 
 ## Step 14: Upload results to the database
 
-Use this step only if you want to save the pipeline results in the SQLite database. It is not required for the main workflow.
+Use this step only if you want to save the pipeline results to the SQLite database. It is not required for the main workflow.
 
 Scripts for this step:
 
